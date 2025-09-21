@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>♡ Para ti Cami ♡</title>
+  <link rel="icon" type="image/png" href="cupido.png">
+  <link rel="stylesheet" href="rosa.css">
+  <link rel="stylesheet" href="love.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+    .container {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 20; /* encima del canvas */
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      background: black;
+      overflow: hidden;
+      font-family: 'Press Start 2P', cursive;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 0;
+    }
+
+    .center-text {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #ff4d6d;
+      font-size: 4.5vw;
+      text-align: center;
+      z-index: 10;
+      user-select: none;
+      text-shadow: 2px 2px #000;
+    }
+
+    /* Botón y frases */
+    #btnFrase {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ff4d6d;
+      color: white;
+      border: none;
+      padding: 15px 25px;
+      border-radius: 30px;
+      font-size: 1rem;
+      cursor: pointer;
+      z-index: 30;
+      transition: background 0.3s ease;
+    }
+
+    #btnFrase:hover {
+      background: #ff1a4c;
+    }
+#frase {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.2rem;
+  color: white; /* letras blancas */
+  text-align: center;
+  z-index: 30;
+  max-width: 80%;
+  transition: opacity 1s ease;
+  opacity: 0;
+}
+
+    @media (max-width: 600px) {
+      .center-text {
+        font-size: 7vw;
+      }
+      #btnFrase {
+        font-size: 0.9rem;
+        padding: 12px 18px;
+      }
+      #frase {
+        font-size: 1rem;
+        max-width: 90%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <audio id="audioLove" src="perfume.mp3" preload="auto"></audio>
+
+  <div class="container">
+    <div class="glass">
+      <div class="shine"></div>
+    </div>
+    <div class="thorns">
+      <div></div>
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+    <div class="leaves">
+      <div></div>
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+    <div class="petals">
+      <div></div>
+      <div></div>
+      <div></div>
+      <div></div>
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+    <div class="deadPetals">
+      <div></div>
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+  </div>
+
+  <canvas id="canvas"></canvas>
+
+  <!-- Frases y botón -->
+  <div id="frase"></div>
+  <button id="btnFrase">💌 Mostrar frase</button>
+
+  <script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+let width, height;
+const fontSize = 22;
+const heart = '💗';
+let columns, drops;
+
+const particles = [];
+
+function resizeCanvas() {
+  width = window.innerWidth;
+  height = window.innerHeight;
+  canvas.width = width;
+  canvas.height = height;
+  columns = Math.floor(width / fontSize);
+  drops = Array(columns).fill(1);
+}
+
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// Explosión de corazones al hacer clic
+canvas.addEventListener('click', function(e) {
+  const rect = canvas.getBoundingClientRect();
+  const clickX = e.clientX - rect.left;
+  const clickY = e.clientY - rect.top;
+  const count = 20; // menos partículas para evitar lag
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 1.5 + 0.5; // más lento
+    particles.push({
+      x: clickX,
+      y: clickY,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      alpha: 1
+    });
+  }
+});
+
+function draw() {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.fillStyle = '#ff4d6d';
+  ctx.font = fontSize + 'px monospace';
+  for (let i = 0; i < drops.length; i++) {
+    ctx.fillText(heart, i * fontSize, drops[i] * fontSize);
+    if (drops[i] * fontSize > height && Math.random() > 0.975) drops[i] = 0;
+    
+    drops[i] += 0.3; // más lento que antes
+  }
+
+  // Partículas
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    ctx.globalAlpha = p.alpha;
+    ctx.fillText(heart, p.x, p.y);
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.02; // más lento
+    p.alpha -= 0.02;
+    if (p.alpha <= 0) particles.splice(i, 1);
+  }
+
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(draw);
+}
+
+draw();
+</script>
+
+  <script src="love.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const audio = document.getElementById('audioLove');
+      let musicStarted = false;
+
+      document.body.addEventListener('click', () => {
+        if (!musicStarted) {
+          audio.play().catch(err => console.log("Error al reproducir audio:", err));
+          musicStarted = true;
+        }
+      });
+    });
+
+    // Frases románticas
+    const frases = [
+      "Eres mi mejor aventura ✨ 💖",
+      "Contigo todo es magia 🌙 💖",
+      "Mi refugio favorito eres tú 🏡 💖",
+      "Tu sonrisa ilumina mi vida 🌟 💖",
+      "Camila te amo 🗣️💖",
+      "De Joseph💖",
+      "Eres mi canción infinita 🎶 💖",
+      "Mi destino eres tú 💫 💖",
+      "Te amo cada día más 💖",
+      "Tu amor es mi inspiración 🎨 💖",
+      "Eres mi hogar y mi aventura 🗺️ 💖",
+      "Contigo el tiempo se detiene ⏰ 💖",
+      "Cada minuto que hablamos me haces feliz 😊💫",
+      "Contigo quiero hablar siempre 🗣️💖",
+      "Eres la persona con la que yo quisiera estar siempre 💑💞",
+      "Me gusta todo de ti 😍💫"
+    ];
+
+    const btn = document.getElementById("btnFrase");
+    const fraseDiv = document.getElementById("frase");
+
+    btn.addEventListener("click", () => {
+      const random = frases[Math.floor(Math.random() * frases.length)];
+      fraseDiv.textContent = random;
+      fraseDiv.style.opacity = 1;
+
+      // Desvanece después de 5 segundos
+      setTimeout(() => {
+        fraseDiv.style.opacity = 0;
+      }, 9000);
+    });
+  </script>
+</body>
+</html>
